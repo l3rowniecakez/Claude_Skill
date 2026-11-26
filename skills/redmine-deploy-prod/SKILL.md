@@ -251,11 +251,29 @@ separate question.
 
 8. **Deploy Path (ปลายทาง)** — the production deploy destination folder, needed for the
    Checklist Sheet's "Deploy Path (ปลายทาง)" column (Step 6).
-   - **Delphi**: past RMs across different Apps (`OGL_Operation`, `OGL_Premium`,
-     `OGL_Sale`) have all used the same shared path
-     `\\10.40.99.40\GroupLife_System\Operation_Program` — offer that as the likely default
-     but confirm with the user rather than assuming it silently, since a future App could
-     genuinely differ.
+   - **Delphi**: **always look it up — never offer a blind default.** Source = the grouplife
+     tracking sheet (the same sheet `/git-clone-grouplife` uses), spreadsheet
+     `18zoUG8L_a5pmg-4_TD0g2ZLjzgpIMlKM0IcVN07_2u0`, tab `Main`
+     (https://docs.google.com/spreadsheets/d/18zoUG8L_a5pmg-4_TD0g2ZLjzgpIMlKM0IcVN07_2u0/edit#gid=0),
+     header `Group | AppName | repo | Sub Folder | Full Path | Prod. Path`. Find the row whose
+     `Sub Folder` equals this program's `PROGRAM_PATH` (e.g.
+     `GroupLifeInsuranceSystem_OGL/trunk`) and take its **`Prod. Path`** column. Read it with
+     the `reference-claude-google-access-oauth` token, e.g.:
+     ```python
+     import sys, os; sys.path.insert(0, os.path.expanduser("~/.config/claude-google-access"))
+     from read_sheet import get_service
+     v = get_service().spreadsheets().values().get(
+         spreadsheetId="18zoUG8L_a5pmg-4_TD0g2ZLjzgpIMlKM0IcVN07_2u0", range="'Main'").execute()["values"]
+     hdr = v[0]; sub, prod = hdr.index("Sub Folder"), hdr.index("Prod. Path")
+     # pick the row where row[sub] == PROGRAM_PATH -> row[prod]
+     ```
+     Show the value found (with which row matched) in the Step 8 preview. If there is no
+     matching row or `Prod. Path` is empty, **ask the user** — don't guess.
+     Apps really differ: e.g. `OGL_FindInfo` → `\\10.40.99.40\GroupLife_System\Operation_Program`,
+     but `OGLInstitutes2` (`GroupLifeInsuranceSystem_OGL/trunk`) →
+     `\\10.40.99.40\Claim_Work\Program_Group\CRM_Program` (user rule 2026-11-26 —
+     the old "everything is Operation_Program" default would have been wrong). The master
+     Checklist template's own Deploy Path cell says the same ("ดูได้ที่ column Prod. Path").
    - **Web App**: there's no established shared default yet (deploy destination for a web
      app — e.g. a server path, container/registry target — is likely different in kind
      from the Delphi file-share path above) — ask the user outright, don't offer the
