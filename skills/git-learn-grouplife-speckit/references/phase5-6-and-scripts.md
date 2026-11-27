@@ -10,7 +10,9 @@ $PY $S/speckit_stamp_origin.py <origin_spreadsheet_id> <app_spreadsheet_id> <YYY
 ## Phase 6 — สรุปให้ผู้ใช้
 
 ลิงก์โฟลเดอร์ App/เมนูบน Drive + Sheet; ต่อเมนู: จำนวนหน้าจอ (ไฟล์ REQ), ผล gate (verify_evidence / ผู้ตรวจ), Open Questions ที่ผู้ใช้ต้องตอบ, `sheet_vs_code_diffs`
-(Sheet analyst ควรอัพเดท), unit ที่ไม่ได้อ่าน, ไฟล์ `stale`. ไม่ต้อง commit/push.
+(Sheet analyst ควรอัพเดท), unit ที่ไม่ได้อ่าน, ไฟล์ `stale`.
+**ผล copy ลง repo `speckit/newcoregroup`** (จาก `copy_to_repo.py` ทุกเมนูในรอบ): path ปลายทาง, branch ปัจจุบัน, ไฟล์ created/updated/stale, `git status` —
+แล้วบอกผู้ใช้ว่าไฟล์รออยู่ใน working tree **ยังไม่ได้ commit/push** ให้สั่ง `/git-commit-push` เมื่อพร้อม (skill นี้ไม่ commit/push เอง).
 
 ## สคริปต์
 
@@ -23,6 +25,7 @@ $PY $S/speckit_stamp_origin.py <origin_spreadsheet_id> <app_spreadsheet_id> <YYY
 | `init_workspace.py` | สร้าง workspace + `specs/<FEATURE>/req/` |
 | `fetch_source.py` | snapshot source (`files [--max-bytes N]`, `tree`) และ DB object (`db`) แบบ read-only; กู้ไทยจาก Gitblit (cp874→mojibake) + `*.dfm.decoded.txt`; `tree` ข้ามโฟลเดอร์ที่ Gitblit ตอบ 500 |
 | `verify_evidence.py` | gate "ห้ามเดา": quote/บรรทัด/ครอบคลุม ID/placeholder/path |
+| `copy_to_repo.py` | `check [--repo P --save]` = preflight หา/จำ clone `speckit/newcoregroup` ของเครื่อง (`~/.config/grouplife-speckit/repo.json`, ไม่มี path ตายตัว); `<WS> <FEATURE>` = copy REQ .md (ไม่เอา `_evidence/`) ลง `speckit-grouplife-legacy/<Group>/<App>/<FEATURE>/req/`; ไม่ git add/commit/push; exit 2 = ไม่รู้ repo (ถามผู้เรียก), 3 = ต้องสร้างโฟลเดอร์ Group/App ใหม่ (ถามผู้เรียก) |
 
 ต้องอ่านโค้ดจาก `source/` เสมอ ไม่ใช่ `browse_repo.py read` ตรง ๆ (ไทยเพี้ยน); `.dfm` เก็บไทยเป็นรหัส `#3650#…` — อ่านจาก `*.dfm.decoded.txt`.
 

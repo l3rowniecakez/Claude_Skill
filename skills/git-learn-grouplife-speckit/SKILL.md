@@ -1,7 +1,7 @@
 ---
 installer: create-shortcut
 name: git-learn-grouplife-speckit
-description: 'ทำเอกสาร requirement ราย "หน้าจอ" (/STANDARD_REQ_TEMPLATE_v1_1) ย้อนหลังจากโปรแกรมกลุ่มประกันกลุ่ม (Delphi) ที่พัฒนาเสร็จแล้ว ต่อยอดจาก Google Sheet ที่ /git-learn-grouplife-system-analyst และ /git-learn-grouplife-er-diagram ทำไว้ — ผู้ใช้ระบุ App แล้วเลือกเมนูเป็น checkbox, skill สร้างโฟลเดอร์ต่อ repo/App/เมนูใน Drive "GroupLife SpecKit by Claude AI" (id 1MHYE71oBUdH70DwdoIP-n1CQ_nzvrSfL), แปะ URL ลง Sheet (คอลัมน์ "SpecKit" ต่อจาก "ER-Diagram" + แถว "Speckit URL" ในหัว Sheet) แล้วถอด REQ 1 ไฟล์ต่อ 1 หน้าจอจาก code จริง 100% (ห้ามเดา ห้ามแก้ code). ไม่เรียก /speckit-*. Use when user says "/git-learn-grouplife-speckit", ต้องการทำ REQ/เอกสาร requirement ของเมนูงานโปรแกรมกลุ่มประกันกลุ่มที่เขียนเสร็จแล้ว.'
+description: 'ทำเอกสาร requirement ราย "หน้าจอ" (/STANDARD_REQ_TEMPLATE_v1_1) ย้อนหลังจากโปรแกรมกลุ่มประกันกลุ่ม (Delphi) ที่พัฒนาเสร็จแล้ว ต่อยอดจาก Google Sheet ที่ /git-learn-grouplife-system-analyst และ /git-learn-grouplife-er-diagram ทำไว้ — ผู้ใช้ระบุ App แล้วเลือกเมนูเป็น checkbox, skill สร้างโฟลเดอร์ต่อ repo/App/เมนูใน Drive "GroupLife SpecKit by Claude AI" (id 1MHYE71oBUdH70DwdoIP-n1CQ_nzvrSfL), แปะ URL ลง Sheet (คอลัมน์ "SpecKit" ต่อจาก "ER-Diagram" + แถว "Speckit URL" ในหัว Sheet) แล้วถอด REQ 1 ไฟล์ต่อ 1 หน้าจอจาก code จริง 100% (ห้ามเดา ห้ามแก้ code) และ copy REQ .md ที่เสร็จแล้วลง local clone ของ Gitblit repo speckit/newcoregroup (speckit-grouplife-legacy/<Group>/<App>/<เมนู>/req/) รอผู้พัฒนา commit/push เอง. ไม่เรียก /speckit-*. Use when user says "/git-learn-grouplife-speckit", ต้องการทำ REQ/เอกสาร requirement ของเมนูงานโปรแกรมกลุ่มประกันกลุ่มที่เขียนเสร็จแล้ว.'
 created_at: 2026-10-20T00:00:00+07:00
 argument-hint: "[ชื่อ App]"
 ---
@@ -29,8 +29,9 @@ argument-hint: "[ชื่อ App]"
 ## กฎเหล็ก
 
 1. **อ่านอย่างเดียวกับ source/DB/Gitblit** (Gitblit web GET, DB catalog SELECT ผ่าน `db_schema.py`; ไม่ EXEC proc, ไม่ INSERT/UPDATE/DELETE, ไม่ยิง query แปลก ๆ).
-   ห้าม clone/commit/push/แก้ repo; ห้ามรันโปรแกรม Delphi. `source/` ใน workspace = snapshot `chmod 444` ไม่อัปโหลดขึ้น Drive.
-2. **เขียนได้เฉพาะ**: workspace ในเครื่อง; Drive ใต้ "GroupLife SpecKit by Claude AI"; Sheet ของ App = คอลัมน์ `SpecKit`, `A5/B5` ("Speckit URL"), `B4` (วันที่)
+   ห้าม clone/commit/push/แก้ repo source (delphi); ห้ามรันโปรแกรม Delphi. `source/` ใน workspace = snapshot `chmod 444` ไม่อัปโหลดขึ้น Drive.
+2. **เขียนได้เฉพาะ**: workspace ในเครื่อง; Drive ใต้ "GroupLife SpecKit by Claude AI"; local clone ของ `speckit/newcoregroup` เฉพาะใต้ `speckit-grouplife-legacy/` ผ่าน `copy_to_repo.py`
+   (**copy ไฟล์อย่างเดียว ห้าม git add/commit/push/checkout/merge เอง** — ผู้พัฒนาสั่ง `/git-commit-push` เอง); Sheet ของ App = คอลัมน์ `SpecKit`, `A5/B5` ("Speckit URL"), `B4` (วันที่)
    — ห้ามแตะ tab วิเคราะห์/tab [ER]/คอลัมน์ ER-Diagram/ไฟล์ Template. ห้ามลบอะไรบน Drive เว้นแต่ผู้ใช้สั่ง.
 3. **ห้ามเดา — บังคับด้วยเครื่องตรวจ**: REQ ทุกไฟล์มีไฟล์ evidence คู่ใน `req/_evidence/` (path:บรรทัด → คำพูดตรงตัวจาก `source/`; บังคับทุกแถว BR/MSG/POST/ALT) และ `scripts/verify_evidence.py` ต้อง `fail_count = 0`
    ก่อนอัปโหลด. สิ่งที่ code ตอบไม่ได้ = Open Issue (Section 9) ไม่ใช่ค่าที่คิดเอง; ข้อเท็จจริงนอก source (ความหมายมาตรฐาน T-SQL/VCL ฯลฯ) ต้องติดป้ายบอกที่มา.
@@ -48,6 +49,10 @@ $PY $S/check_setup.py
 "GroupLife by Claude AI" และ "GroupLife SpecKit by Claude AI"), Gitblit credentials, DB credentials.
 - **ขาด skill** → ติดตั้งด้วย `/ocean-skill-update` (เลือก "เลือกเฉพาะบาง Skill" ตามชื่อที่ check_setup.py พิมพ์). ไม่มีใน repo → หยุดแจ้งผู้ใช้ — ห้ามหาทางอื่นดาวน์โหลดเอง.
 - **ขาด credentials/token** → บอกวิธีตามที่ check_setup.py พิมพ์ ห้ามเดา/สร้างเอง. มีข้อ MISSING ที่ยังไม่แก้ → หยุด.
+- **Repo `speckit/newcoregroup` ของเครื่องนี้**: `$PY $S/copy_to_repo.py check` — skill ติดตั้งหลายเครื่อง ตำแหน่ง clone ต่างกัน จึงไม่มี path ตายตัว.
+  exit 2 `need_repo` → **ถามผู้เรียก skill** ว่า clone อยู่ที่ไหน (ยังไม่มี → ให้ผู้ใช้ clone เองด้วย `/git-clone`; ห้ามเดา path / ห้าม clone เอง)
+  แล้ว `copy_to_repo.py check --repo <PATH> --save` (ตรวจว่า origin ชี้ `…/speckit/newcoregroup` จริง แล้วจำไว้ใน `~/.config/grouplife-speckit/repo.json` ของเครื่องนั้น).
+  ผล ok → แจ้งผู้ใช้สั้น ๆ ว่าจะ copy ไปที่ `repo` + `branch` ไหน.
 
 ## Phase 1 — หา Sheet ของ App
 
@@ -96,7 +101,19 @@ $PY $S/sheet_speckit.py header <spreadsheet_id> "<app_folder_url>" <YYYY-MM-DD>
 4. **Gate 2 — Agent C (ผู้ตรวจพฤติกรรม, รอบเดียว)** ตรวจเฉพาะ BR/MSG/POST/ALT ทุกแถว + พฤติกรรมที่ตกหล่นใน handler + ฟอร์มลูกที่ REQ ไม่ได้บันทึก + ข้ออ้าง DB schema ที่มีผลต่อพฤติกรรม (ดู `agent-prompts.md`; ข้าม UI field/AC/US)
    → แก้ REQ ตามผล (เปิดไฟล์ยืนยันก่อนแก้ทุกข้อ; ฟอร์มลูกที่ตกหล่น = กลับไปทำ Agent A ต่อ) → fill+verify ซ้ำ. **ไม่เรียก C ซ้ำ** เว้นแต่ contradictions ≥ 4 หรือแก้เกี่ยวกับฟอร์มลูก → เรียกอีก 1 รอบ (ตัวใหม่) เฉพาะส่วนที่แก้ (รวมสูงสุด 2 รอบ). มีข้อค้าง = รายงานตรง ๆ — **ห้ามอ้างว่าตรง 100% ถ้ายังไม่ผ่าน**.
 5. **อัปโหลด**: `$PY $S/speckit_drive.py upload <feature_folder_id> <WS>/specs/<FEATURE>` (ไม่อัป `source/` และ `_evidence/`) → created/updated/stale. ฟอร์มลูกที่เพิ่งพบ: ใส่ URL โฟลเดอร์เดียวกันในคอลัมน์ SpecKit ของแถวลูกใน Sheet (ถ้ามีแถว) ผ่าน `sheet_speckit.py menus`.
-6. Break point: จบ turn ด้วย `[เมนูที่ n/N] <breadcrumb> ✅` + ลิงก์ + จำนวนหน้าจอ + ต้นไม้ฟอร์มลูก + สถานะ gate + จุดค้าง + รายการเมนูที่เหลือ → รอ `continue`/`stop`. ห้ามเริ่มเมนูถัดไปเอง.
+6. **Copy ลง repo `speckit/newcoregroup` (ผู้ใช้สั่ง 2026-11-27)** — ทำต่อจากอัปโหลด Drive ทันที (เฉพาะเมนูที่ผ่าน Gate 1 แล้ว):
+   ```bash
+   $PY $S/copy_to_repo.py <WS> <FEATURE>      # [--repo PATH --save] [--create-group] [--dry]
+   ```
+   copy `specs/<FEATURE>/req/**/*.md` (ไม่เอา `_evidence/`) → `<REPO>/speckit-grouplife-legacy/<Group>/<AppName>/<FEATURE>/req/` (ทับไฟล์ชื่อเดิม, ไม่ลบไฟล์ที่ไม่มีในรอบนี้ → รายงาน `stale`).
+   `<REPO>` = `--repo` > env `GROUPLIFE_SPECKIT_REPO` > config ของเครื่อง `~/.config/grouplife-speckit/repo.json` (ตั้งใน Phase 0) — **ไม่มี path ตายตัว**; ยอมรับเฉพาะ clone ที่ `origin` ชี้ `…/speckit/newcoregroup(.git)`.
+   **ไม่แน่ใจว่า repo คืออันไหน = ถามผู้เรียก skill ห้ามเดา**:
+   - exit 2 `need_repo` (ยังไม่ได้ตั้ง/path หาย/remote ไม่ตรง) → AskUserQuestion ขอ path ของ clone (หรือให้ผู้ใช้ clone ก่อนด้วย `/git-clone` จาก `ssh://<user>@10.100.2.187:29418/speckit/newcoregroup.git`) แล้วรันใหม่ด้วย `--repo <PATH> --save`; ห้าม clone เอง.
+   - เจอ clone ที่ใช้ได้มากกว่า 1 ที่ หรือผู้ใช้เอ่ยถึง repo อื่นระหว่างงาน → ถามผู้ใช้ว่าจะใช้อันไหน อย่าเลือกเอง.
+   - exit 3 `need_confirm` (ยังไม่มีโฟลเดอร์ Group/App ใน `speckit-grouplife-legacy/`) → ถามผู้ใช้ว่าจะสร้างโฟลเดอร์ใหม่ตามชื่อนั้นไหม แล้วค่อยรัน `--create-group`.
+   - `warnings` มี branch `master`/`main` → copy ได้ แต่ต้องแจ้งผู้ใช้ว่าควร commit ลง `ticket/<N>` (เช่น `/git-new-branch`) ก่อน push.
+   **ห้าม git add/commit/push เอง** — รายงาน `created/updated/unchanged/stale` + `branch` + `git_status` แล้วบอกว่ารอผู้พัฒนาสั่ง `/git-commit-push`.
+7. Break point: จบ turn ด้วย `[เมนูที่ n/N] <breadcrumb> ✅` + ลิงก์ + จำนวนหน้าจอ + ต้นไม้ฟอร์มลูก + สถานะ gate + ผล copy ลง repo + จุดค้าง + รายการเมนูที่เหลือ → รอ `continue`/`stop`. ห้ามเริ่มเมนูถัดไปเอง.
 
 ## Phase 5–6, ตารางสคริปต์, ข้อจำกัด
 
