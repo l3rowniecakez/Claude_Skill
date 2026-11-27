@@ -543,6 +543,12 @@ def git_info(root, now, cache):
             info["changed"] += 1
     if info["branch"] == "(detached)":
         info["branch"] = f"detached@{oid}" if oid else "detached"
+    # -uno hides untracked files; count them only under speckit-grouplife-legacy/ (cheap, scoped)
+    info["untracked"] = 0
+    if os.path.isdir(os.path.join(root, "speckit-grouplife-legacy")):
+        ut = run_git(root, "ls-files", "--others", "--exclude-standard", "--", "speckit-grouplife-legacy")
+        if ut:
+            info["untracked"] = len([l for l in ut.splitlines() if l.strip()])
     return info
 
 
@@ -564,9 +570,12 @@ def render_row(root, info):
                 label = "Issue" if gh else "Ticket"
                 parts.append(f"{TICKET_COLOR}🎫 {label}:#{m.group(1)}{RESET}")
         changed = info.get("changed")
+        untracked = info.get("untracked", 0)
         if changed:
             parts.append(f"{DIRTY_COLOR}✏️ Changes:{changed}{RESET}")
-        elif changed == 0:
+        if untracked:
+            parts.append(f"{DIRTY_COLOR}🆕 New:{untracked}{RESET}")
+        if not changed and not untracked and changed == 0:
             parts.append(f"{CLEAN_COLOR}✅ Clean{RESET}")
         ahead, behind = info.get("ahead", 0), info.get("behind", 0)
         if ahead or behind:
