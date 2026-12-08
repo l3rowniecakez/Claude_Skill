@@ -621,17 +621,37 @@ def location_rows(data):
     return rows
 
 
-def login_email():
-    """Email of the logged-in Claude account (oauthAccount in ~/.claude.json), or None."""
+def login_label():
+    """Who this session is logged in as, for the "Login" row, or None.
+
+    The account email lives in .claude.json (oauthAccount) and is machine/profile-wide:
+    it is the account last logged in with /login, not necessarily this session's.
+    Auth that bypasses /login (env API key/token, cloud providers) never updates it,
+    so detect that first instead of showing a stale email.
+    """
+    env = os.environ
+    for var, name in (("CLAUDE_CODE_USE_BEDROCK", "Amazon Bedrock"),
+                      ("CLAUDE_CODE_USE_VERTEX", "Google Vertex AI"),
+                      ("CLAUDE_CODE_USE_FOUNDRY", "Microsoft Foundry")):
+        if env.get(var, "").strip().lower() not in ("", "0", "false", "no"):
+            return f"{name} (env)"
     cfg_dir = os.environ.get("CLAUDE_CONFIG_DIR")
-    candidates = []
-    if cfg_dir:
-        candidates.append(os.path.join(cfg_dir, ".claude.json"))
-    candidates += [os.path.join(HOME, ".claude.json"), os.path.join(HOME, ".claude", ".claude.json")]
-    for p in candidates:
-        acct = (load_json(p) or {}).get("oauthAccount")
-        if isinstance(acct, dict) and acct.get("emailAddress"):
-            return acct["emailAddress"]
+    # With CLAUDE_CONFIG_DIR set, only that profile counts: falling back to ~/.claude.json
+    # would show another profile's account.
+    cfg = load_json(os.path.join(cfg_dir, ".claude.json") if cfg_dir
+                    else os.path.join(HOME, ".claude.json")) or {}
+    if env.get("ANTHROPIC_AUTH_TOKEN"):
+        return "Auth token (ANTHROPIC_AUTH_TOKEN)"
+    key = env.get("ANTHROPIC_API_KEY", "")
+    if key:
+        rejected = ((cfg.get("customApiKeyResponses") or {}).get("rejected") or [])
+        if key[-20:] not in rejected:
+            return "API key (ANTHROPIC_API_KEY)"
+    if env.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return "OAuth token (CLAUDE_CODE_OAUTH_TOKEN)"
+    acct = cfg.get("oauthAccount")
+    if isinstance(acct, dict) and acct.get("emailAddress"):
+        return acct["emailAddress"]
     return None
 
 
@@ -713,9 +733,9 @@ def main():
         weekly_chunk = chunk
 
     lines = [" | ".join(parts)]
-    email = login_email()
-    if email:
-        lines.append(f"🔐 Login : {EMAIL_COLOR}{email}{RESET}")
+    login = login_label()
+    if login:
+        lines.append(f"🔐 Login : {EMAIL_COLOR}{login}{RESET}")
     lines.extend(location_rows(data))
     if current_chunk:
         lines.append(current_chunk)
