@@ -212,12 +212,12 @@ READONLY_GIT = {
 WRITE_REDIRECT = re.compile(r"(?<![0-9&>])>{1,2}(?!&)\s*(?!/dev/null)")
 
 
-def run_git(cwd, *args):
+def run_git(cwd, *args, timeout=None):
     try:
         out = subprocess.run(
             ["git", "-C", cwd, *args],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=2.5 if IS_WIN else 1.5,
+            timeout=timeout or (2.5 if IS_WIN else 1.5),
             # no console window flashing for every git call on Windows
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if IS_WIN else 0,
         )
@@ -521,7 +521,7 @@ def git_info(root, now, cache):
     hit = cache.get(root)
     if hit and now - hit.get("t", 0) < GIT_TTL:
         return hit
-    status = run_git(root, "status", "--porcelain=v2", "--branch", "-uno")
+    status = run_git(root, "status", "--porcelain=v2", "--branch", "-uno", timeout=8)  # /mnt/d git status ~2s > default 1.5s
     if status is None:
         fail = {"t": now, "branch": read_git_head(root), "changed": None, "ahead": 0, "behind": 0,
                 "remote": hit.get("remote") if hit else None}
@@ -546,7 +546,7 @@ def git_info(root, now, cache):
     # -uno hides untracked files; count them only under speckit-grouplife-legacy/ (cheap, scoped)
     info["untracked"] = 0
     if os.path.isdir(os.path.join(root, "speckit-grouplife-legacy")):
-        ut = run_git(root, "ls-files", "--others", "--exclude-standard", "--", "speckit-grouplife-legacy")
+        ut = run_git(root, "ls-files", "--others", "--exclude-standard", "--", "speckit-grouplife-legacy", timeout=8)
         if ut:
             info["untracked"] = len([l for l in ut.splitlines() if l.strip()])
     return info
