@@ -135,6 +135,9 @@ def progress_bar(pct, width=BAR_WIDTH):
     return f"{color}{bar}{RESET}"
 
 
+COMPACT_AT = 90  # assumed % of context window where auto-compact triggers (estimate)
+
+
 IS_WIN = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
 MSYS_PATH = re.compile(r"^/([A-Za-z])(?=/|$)")  # Git Bash style /c/Users/... on Windows
@@ -690,12 +693,24 @@ def main():
         window_size = fmt_tokens(ctx_data.get("context_window_size"))
         if input_tok and window_size:
             ctx_str += f" ({input_tok}/{window_size})"
-        parts.append(f"\033[38;5;69m📄 Context:{ctx_str}{RESET}")
+        # Auto-compact estimate: Claude Code does not send the real threshold, so COMPACT_AT is an assumed %
+        # (override with env CLAUDE_COMPACT_AT). Colour follows how close usage is to that threshold.
+        try:
+            compact_at = float(os.environ.get("CLAUDE_COMPACT_AT", COMPACT_AT))
+        except ValueError:
+            compact_at = COMPACT_AT
+        left = compact_at - ctx
+        c_col = bar_color(ctx / compact_at * 100 if compact_at > 0 else 100)
+        if left > 0:
+            compact_str = f" {c_col}⟳ ~{left:.0f}%{RESET}"
+        else:
+            compact_str = f" {c_col}⟳ now ⚠{RESET}"
+        parts.append(f"\033[38;5;69m📄 Ctx:{ctx_str}{RESET}{compact_str}")
 
     duration_ms = data.get("cost", {}).get("total_duration_ms")
     session_time = fmt_session_duration(duration_ms)
     if session_time is not None:
-        parts.append(f"\033[38;5;85m⏱️ Session:{session_time}{RESET}")
+        parts.append(f"\033[38;5;85m⏱️ Sess:{session_time}{RESET}")
 
     rate = data.get("rate_limits", {}) or {}
     current_chunk = None
